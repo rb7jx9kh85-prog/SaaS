@@ -40,7 +40,7 @@
 #include "../core/hci.h"
 #include "../core/bt_script.h"
 
-#define HELPER_VERSION "0.1.0"
+#define HELPER_VERSION "0.1.1"
 #define BTSERVER_PLIST "/System/Library/LaunchDaemons/com.apple.BTServer.plist"
 #define LAUNCHCTL      "/bin/launchctl"
 #define BLUETOOL_DIR   "/etc/bluetool"

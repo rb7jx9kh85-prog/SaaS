@@ -13,7 +13,9 @@ export FM_IOS3_CFLAGS = -fno-objc-arc -fno-stack-protector -fno-modules -std=gnu
 	-Wno-unknown-warning-option -miphoneos-version-min=3.0 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
 export FM_IOS3_LDFLAGS = -nostartfiles -miphoneos-version-min=3.0 \
 	-Wl,-no_function_starts -Wl,-no_data_in_code_info \
-	-Wl,-U,_objc_msgSend_stret -Wl,-U,_objc_msgSendSuper2_stret
+	-Wl,-U,_objc_msgSend_stret -Wl,-U,_objc_msgSendSuper2_stret -Wl,-bind_at_load
+# -bind_at_load: dyld binds every lazy pointer at launch, so the classic lazy-binding helper of
+# src/crt is never executed (less hand-written start-up code on the critical path).
 # objc_msgSend_stret: exported by the iPhone OS 3 libobjc (ARM struct-return ABI) but missing from
 # the armv7 section of the SDK's libobjc.tbd; -U binds it at load time by dynamic lookup.
 
@@ -23,7 +25,7 @@ FMRadio3GS_FILES = src/main.m src/FMStyle.m src/FMViews.m src/FMTuner.m src/FMCo
 FMRadio3GS_FRAMEWORKS = UIKit Foundation CoreGraphics AudioToolbox MessageUI
 FMRadio3GS_CFLAGS = $(FM_IOS3_CFLAGS)
 FMRadio3GS_LDFLAGS = $(FM_IOS3_LDFLAGS)
-FMRadio3GS_CODESIGN_FLAGS = -S
+FMRadio3GS_CODESIGN_FLAGS = -S -Hsha1
 
 include $(THEOS_MAKE_PATH)/application.mk
 

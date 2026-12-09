@@ -154,6 +154,7 @@ static UINavigationController *FMNav(UIViewController *root) {
 - (void)showReport:(NSString *)r {
     NSString *path;
     [report release];
+    r = [r stringByAppendingString:[FMDiagnostics bluetoothSectionOnMainThread]];
     report = [[NSString stringWithFormat:@"%@%@", [self summaryOf:r], r] retain];
     path = [FMDiagnostics saveReport:report];
     textView.text = [NSString stringWithFormat:@"%@\n(Rapport enregistré: %@)\n", report, path ? path : @"échec d'écriture"];

@@ -37,6 +37,7 @@ NSString *FMRunHelper(NSArray *args, int *exitCode);
 @interface FMDiagnostics : NSObject
 + (NSString *)runPassive;
 + (NSString *)runHCIProbe;
++ (NSString *)bluetoothSectionOnMainThread;   /* private BluetoothManager: main thread only, on demand */
 + (NSDictionary *)verdictsFromReport:(NSString *)report;
 + (NSString *)saveReport:(NSString *)report;   /* returns path or nil */
 @end
