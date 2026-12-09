@@ -35,7 +35,19 @@ for B in "$W/root/Applications/FMRadio3GS.app/FMRadio3GS" "$W/root/usr/libexec/f
     if echo "$H" | grep -A5 'cmd LC_ENCRYPTION_INFO' | grep -Eq 'cryptid +[1-9]'; then fail "binaire chiffré"; fi
     if echo "$H" | grep -q 'cmd LC_DYLD_INFO'; then echo "  NOTE: LC_DYLD_INFO présent => iPhone OS 3.1 minimum"; else echo "  OK: linkedit classique (compatible iPhone OS 3.0)"; fi
     echo "$H" | grep -A3 'LC_VERSION_MIN_IPHONEOS' | grep -q 'version 3.0' || fail "version minimale != 3.0"
-    echo "  -- bibliothèques"; llvm-objdump --macho --dylibs-used "$B" | tail -n +2
+    echo "  -- bibliothèques chargées (doivent exister sur iPhone OS 3)"
+    echo "$H" | grep -A2 'cmd LC_LOAD_DYLIB' | sed -n 's/^ *name \([^ ]*\).*/    \1/p'
+    echo "$H" | grep -A2 'cmd LC_LOAD_DYLIB' | sed -n 's/^ *name \([^ ]*\).*/\1/p' | while read -r lib; do
+        case "$lib" in
+            /usr/lib/libSystem.B.dylib|/usr/lib/libobjc.A.dylib|/usr/lib/libgcc_s.1.dylib) ;;
+            /System/Library/Frameworks/{UIKit,Foundation,CoreFoundation,CoreGraphics,AudioToolbox,MessageUI}.framework/*) ;;
+            /System/Library/Frameworks/UIKit.framework/UIKit|/System/Library/Frameworks/Foundation.framework/Foundation) ;;
+            /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation|/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics) ;;
+            /System/Library/Frameworks/AudioToolbox.framework/AudioToolbox|/System/Library/Frameworks/MessageUI.framework/MessageUI) ;;
+            *) fail "bibliothèque non garantie sur iPhone OS 3.0: $lib" ;;
+        esac
+    done
+    llvm-nm -u "$B" | grep -q '___.*_chk$' && fail "symboles FORTIFY (__*_chk) importés"
     echo "  -- symboles importés"; llvm-nm -u "$B" | tr '\n' ' '; echo
 done
 echo "OK: paquet vérifié"

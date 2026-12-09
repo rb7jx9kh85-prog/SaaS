@@ -10,7 +10,7 @@ include $(THEOS)/makefiles/common.mk
 #  -nostartfiles + src/crt: modern SDKs no longer ship crt1.o for iOS < 6.
 export FM_IOS3_CFLAGS = -fno-objc-arc -fno-stack-protector -fno-modules -std=gnu99 -Wall \
 	-Werror=unguarded-availability -Wno-deprecated-declarations -Wno-unused-function \
-	-Wno-unknown-warning-option -miphoneos-version-min=3.0
+	-Wno-unknown-warning-option -miphoneos-version-min=3.0 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
 export FM_IOS3_LDFLAGS = -nostartfiles -miphoneos-version-min=3.0 \
 	-Wl,-no_function_starts -Wl,-no_data_in_code_info \
 	-Wl,-U,_objc_msgSend_stret -Wl,-U,_objc_msgSendSuper2_stret
