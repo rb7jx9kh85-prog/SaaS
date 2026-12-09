@@ -12,7 +12,10 @@ export FM_IOS3_CFLAGS = -fno-objc-arc -fno-stack-protector -fno-modules -std=gnu
 	-Werror=unguarded-availability -Wno-deprecated-declarations -Wno-unused-function \
 	-Wno-unknown-warning-option -miphoneos-version-min=3.0
 export FM_IOS3_LDFLAGS = -nostartfiles -miphoneos-version-min=3.0 \
-	-Wl,-no_function_starts -Wl,-no_data_in_code_info
+	-Wl,-no_function_starts -Wl,-no_data_in_code_info \
+	-Wl,-U,_objc_msgSend_stret -Wl,-U,_objc_msgSendSuper2_stret
+# objc_msgSend_stret: exported by the iPhone OS 3 libobjc (ARM struct-return ABI) but missing from
+# the armv7 section of the SDK's libobjc.tbd; -U binds it at load time by dynamic lookup.
 
 APPLICATION_NAME = FMRadio3GS
 FMRadio3GS_FILES = src/main.m src/FMStyle.m src/FMViews.m src/FMTuner.m src/FMControllers.m \
