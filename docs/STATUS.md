@@ -18,3 +18,22 @@ Légende : **C** = compilé en CI · **T** = testé automatiquement (CI) · **A*
 | Dépôt APT (Packages, .gz, .bz2, Release) | ✔ | ✔ | A | HTTPS GitHub = TLS 1.2 : voir README |
 | **Réception FM, recherche, signal, RDS en direct** | ✘ | ✘ | A | **impossible en 0.1.0** : aucune commande FM vérifiée |
 | **Audio FM / arrière-plan** | ✘ | ✘ | A | aucune route audio FM connue ; pas de multitâche sur iPhone OS 3 |
+
+## Vérifications statiques effectuées par la CI (run 48416054696, vert)
+
+* Toolchain : clang 11.1 (L1ghtmann/llvm-project), SDK iPhoneOS 10.3 (dernier SDK avec stubs armv7),
+  cible `armv7-apple-ios3.0`.
+* Les deux binaires : `LC_UNIXTHREAD` (pas de `LC_MAIN`), linkedit **classique** (pas de `LC_DYLD_INFO`,
+  donc chargeable par le dyld d'iPhone OS 3.0), `LC_VERSION_MIN_IPHONEOS 3.0`, signature ldid,
+  `LC_ENCRYPTION_INFO` avec `cryptid 0` (emplacement réservé normal).
+* Bibliothèques chargées, toutes présentes dans iPhone OS 3.0 : `libobjc.A`, `libSystem.B`, `libgcc_s.1`,
+  Foundation, CoreFoundation, UIKit, CoreGraphics, AudioToolbox, MessageUI (helper : CoreFoundation,
+  libSystem, libgcc_s).
+* `objc_msgSend_stret` est absent de la section armv7 du `libobjc.tbd` du SDK 10.3 : il est lié en
+  « dynamic lookup » (`-Wl,-U`) et résolu au chargement dans le vrai libobjc d'iPhone OS 3.
+* Aucune API postérieure à 3.0 (`-Werror=unguarded-availability`), aucun symbole FORTIFY (`__*_chk`).
+* Paquet : `debian-binary`, `control.tar.gz`, `data.tar.gz` (gzip), format 2.0, fichiers root:root,
+  helper `-rwsr-xr-x`.
+
+Ce qui **n'a pas** pu être vérifié sans appareil : le démarrage effectif (crt maison), le rendu de l'interface,
+le comportement réel du helper (scripts BlueTool, IORegistry, sonde HCI).
