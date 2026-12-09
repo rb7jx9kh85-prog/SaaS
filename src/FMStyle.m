@@ -30,10 +30,16 @@ void FMFillVerticalGradient(CGContextRef ctx, CGRect r, CGFloat top, CGFloat bot
     FMFillVerticalGradientRGB(ctx, r, a, b);
 }
 
+/* -drawInRect:withFont:lineBreakMode:alignment: exists since iPhone OS 2.0; only the *names* of its
+ * parameter types (NSLineBreakMode/NSTextAlignment, formerly UILineBreakMode/UITextAlignment) are
+ * annotated iOS 6 in the SDK headers. The values (tail truncation = 4, alignment 0/1/2) never changed,
+ * so the availability error is silenced for this single call only. */
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunguarded-availability"
 void FMDrawText(NSString *s, CGRect r, UIFont *f, int alignment) {
-    /* raw enum values (identical since iPhone OS 2.0): tail truncation = 4 */
     [s drawInRect:r withFont:f lineBreakMode:(NSLineBreakMode)4 alignment:(NSTextAlignment)alignment];
 }
+#pragma clang diagnostic pop
 
 /* ---- seven segment digits ---- */
 /*  segments: a top, b upper-right, c lower-right, d bottom, e lower-left, f upper-left, g middle */
