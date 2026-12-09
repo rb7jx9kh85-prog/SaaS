@@ -15,6 +15,17 @@ dans la puce.
 | Le transport HCI UART (H4) et les commandes `Read_Local_Version_Information` (0x1001), `Read_Local_Supported_Features` (0x1003) sont normalisés. | Bluetooth Core Specification, Vol 4 Part A et Vol 2 Part E |
 | Les puces combo Broadcom exigent le chargement d'un « mini-driver » / fichier `.hcd` au démarrage ; sans lui, les commandes constructeur peuvent ne pas répondre. | Fil LKML sur l'initialisation BCM (voir [lore.kernel.org](https://lore.kernel.org/all/575FD5FB.4000404@intel.com/T/)) |
 
+### Apports du dossier « BCM4325 — iPhone 3GS » fourni par l'utilisateur (décembre 2026)
+
+* La fiche technique Broadcom 4325-DS04-R renvoie à deux documents qui contiennent les commandes FM :
+  **4325-QSG100-X** (*FM_RDS Block Setup Quick Start Guide*) et **4325-AN400-X** (*FM Command and Control
+  Specification*). Aucun des deux n'a été trouvé publiquement ; ils semblent réservés aux clients sous NDA.
+* Les fiches de puces Broadcom plus récentes de la même famille (BCM4329, BCM43303, publiées par Cypress)
+  indiquent que le sous-système FM se commande **par l'interface HCI Bluetooth** (commandes constructeur),
+  ce qui conforte l'approche UART/HCI du helper — sans donner les opcodes du BCM4325.
+* Le dossier recommande de ne jamais envoyer `HCI_Reset` à un contrôleur exploité par iPhone OS : c'est déjà
+  le cas (la liste blanche de `core/hci.c` le refuse, test unitaire à l'appui).
+
 ## 2. Non vérifié (donc **non embarqué** dans l'application)
 
 * **Commandes FM par HCI constructeur.** Des sources secondaires (forums) évoquent un accès aux registres FM
