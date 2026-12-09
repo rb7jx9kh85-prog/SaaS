@@ -11,20 +11,27 @@ h2 { font-size:15px; margin:4px 0; } .ok { color:#070; } .no { color:#b30; } .de
 </style>
 </head>
 <body>
-<div class="box"><h2>FM Radio 3GS 0.1.0</h2>
+<div class="box"><h2>FM Radio 3GS 0.1.2</h2>
 Radio FM au style iPod nano (2009) : afficheur numérique, molette cliquable, échelle 87,5–108 MHz, favoris,
 indicateur de signal, zone RDS — et un diagnostic matériel non destructif du BCM4325.</div>
 
-<div class="box"><h2>État honnête de la version 0.1.0</h2>
+<div class="box"><h2>Nouveau en 0.1.2</h2>
+<p class="ok">✔ Correction du plantage au lancement des versions 0.1.0 et 0.1.1 (liaison dyld incompatible avec
+iPhone OS 3).</p>
+<p class="dev">◐ Sondes FM expérimentales : lecture des registres FM, puis test de syntonisation (FM allumée,
+fréquence écrite et relue, FM éteinte). Commande 0xFC15 issue de rétro-ingénierie Android, non vérifiée sur le
+firmware Apple. Aucun son n'est produit.</p></div>
+
+<div class="box"><h2>État honnête de la version 0.1.2</h2>
 <p class="ok">✔ Interface, favoris, diagnostic passif (modèle, iPhone OS, scripts Bluetooth d'Apple, nœuds /dev,
 IORegistry, processus, route audio).</p>
 <p class="dev">◐ Sonde HCI facultative : commandes Bluetooth standard en lecture seule uniquement (doit être
 validée sur un vrai iPhone 3GS).</p>
-<p class="no">✘ Réception FM : impossible pour l'instant. Aucune commande FM du BCM4325 n'a pu être vérifiée dans
-une source primaire publique ; le raccordement de l'antenne FM et de la sortie audio FM du BCM4325 dans
+<p class="no">✘ Réception FM : impossible pour l'instant. La commande FM 0xFC15 n'est pas encore vérifiée sur
+l'iPhone 3GS ; le raccordement de l'antenne FM et de la sortie audio FM du BCM4325 dans
 l'iPhone 3GS n'est pas documenté. L'application n'invente ni station, ni signal, ni son.</p>
 </div>
-<div class="box"><h2>Aidez le projet</h2>Lancez « Diag. » puis « Sonde HCI… » et partagez le rapport
+<div class="box"><h2>Aidez le projet</h2>Lancez « Diag. » puis « Sondes… » (1, 2, puis 3) et partagez le rapport
 (/var/mobile/Media/FMRadio3GS/diagnostic.txt).</div>
 </body>
 </html>

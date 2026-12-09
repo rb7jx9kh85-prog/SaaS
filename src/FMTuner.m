@@ -149,7 +149,7 @@ static NSString *bluetoothSection(void) {
 @implementation FMDiagnostics
 + (NSString *)header {
     UIDevice *d = [UIDevice currentDevice];
-    return [NSString stringWithFormat:@"FM Radio 3GS 0.1.1 — %@ %@ — %@\n", [d model], [d systemVersion], [NSDate date]];
+    return [NSString stringWithFormat:@"FM Radio 3GS 0.1.2 — %@ %@ — %@\n", [d model], [d systemVersion], [NSDate date]];
 }
 
 + (NSString *)runPassive {
@@ -160,9 +160,9 @@ static NSString *bluetoothSection(void) {
 
 + (NSString *)bluetoothSectionOnMainThread { return bluetoothSection(); }
 
-+ (NSString *)runHCIProbe {
++ (NSString *)runProbe:(NSArray *)args {
     int code;
-    NSString *helper = FMRunHelper([NSArray arrayWithObjects:@"hci-probe", @"--confirm", nil], &code);
+    NSString *helper = FMRunHelper(args, &code);
     return [NSString stringWithFormat:@"%@%@\nprobe.exit = %d\n", [self header], helper, code];
 }
 

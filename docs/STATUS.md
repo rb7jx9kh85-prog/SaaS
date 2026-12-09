@@ -1,4 +1,4 @@
-# État des fonctionnalités — version 0.1.0
+# État des fonctionnalités — version 0.1.2
 
 Légende : **C** = compilé en CI · **T** = testé automatiquement (CI) · **A** = nécessite un vrai iPhone 3GS.
 
@@ -12,11 +12,15 @@ Légende : **C** = compilé en CI · **T** = testé automatiquement (CI) · **A*
 | Favoris (NSUserDefaults) | ✔ | — | A | |
 | Diagnostic passif (helper setuid) | ✔ | — | A | |
 | Sonde HCI lecture seule (BTServer arrêté/relancé) | ✔ | — | A | opt-in |
+| Sonde FM lecture seule (0xFC15, registres 0x00/01/09/0A/0B) | ✔ | ✔ trames | A | **expérimental**, commande non vérifiée sur firmware Apple |
+| Test de syntonisation (FM on → fréquence → relecture → FM off) | ✔ | ✔ trames | A | écritures volatiles ; ne prouve pas la réception |
+| Journal hexadécimal HCI, traces de lancement (`launch.log`) | ✔ | — | A | |
 | Envoi du rapport (fichier USB + e-mail) | ✔ | — | A | |
 | Démarrage iPhone OS 3.0 (crt maison, linkedit classique, LC_UNIXTHREAD) | ✔ | statique | A | vérifié par `scripts/verify-deb.sh` (en-têtes Mach-O), pas exécuté |
+| Liaison dyld iPhone OS 3 (espace de noms plat, compat. 1.0.0, classes ≤ 3.0) | ✔ | statique | A | corrige le plantage au lancement des 0.1.0/0.1.1 (cause identifiée par analyse du binaire, pas encore confirmée sur l'appareil) |
 | Paquet .deb (format 2.0, gzip, root, helper 4755) | ✔ | ✔ | A | |
 | Dépôt APT (Packages, .gz, .bz2, Release) | ✔ | ✔ | A | HTTPS GitHub = TLS 1.2 : voir README |
-| **Réception FM, recherche, signal, RDS en direct** | ✘ | ✘ | A | **impossible en 0.1.0** : aucune commande FM vérifiée |
+| **Réception FM, recherche, signal, RDS en direct** | ✘ | ✘ | A | **impossible en 0.1.2** : commande FM non vérifiée, aucun registre de signal sourcé |
 | **Audio FM / arrière-plan** | ✘ | ✘ | A | aucune route audio FM connue ; pas de multitâche sur iPhone OS 3 |
 
 ## Vérifications statiques effectuées par la CI (run 48416054696, vert)

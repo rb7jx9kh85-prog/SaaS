@@ -3,6 +3,8 @@
 #define FM_HELPER_PATH @"/usr/libexec/fmradio3gs/fmradio-helper"
 #define FM_REPORT_DIR  @"/var/mobile/Media/FMRadio3GS"
 
+void FMTrace(const char *step);   /* launch breadcrumbs (src/main.m) */
+
 /* Runs the privileged helper and returns its combined output. */
 NSString *FMRunHelper(NSArray *args, int *exitCode);
 
@@ -36,7 +38,7 @@ NSString *FMRunHelper(NSArray *args, int *exitCode);
 /* Diagnostic report: helper output + checks only the app process can do (audio session). */
 @interface FMDiagnostics : NSObject
 + (NSString *)runPassive;
-+ (NSString *)runHCIProbe;
++ (NSString *)runProbe:(NSArray *)helperArgs;   /* hci-probe / fm-probe / fm-tune, --confirm included by the caller */
 + (NSString *)bluetoothSectionOnMainThread;   /* private BluetoothManager: main thread only, on demand */
 + (NSDictionary *)verdictsFromReport:(NSString *)report;
 + (NSString *)saveReport:(NSString *)report;   /* returns path or nil */

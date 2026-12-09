@@ -5,6 +5,7 @@
 #include "../core/rds.h"
 #include "../core/hci.h"
 #include "../core/bt_script.h"
+#include "../core/bcm_fm.h"
 
 static int failures = 0, checks = 0;
 #define CHECK(c) do { checks++; if (!(c)) { failures++; printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)
@@ -100,8 +101,33 @@ static void test_script(void) {
     CHECK(bt_is_standard_baud(921600) && !bt_is_standard_baud(12345));
 }
 
+static void test_bcm_fm(void) {
+    uint8_t lo, hi, p[16];
+    int v;
+    /* 100.0 MHz -> 36000 = 0x8CA0 (matches the calculator relayed by the user) */
+    CHECK(bcm_fm_freq_to_regs(100000, &lo, &hi) == 0 && lo == 0xA0 && hi == 0x8C);
+    CHECK(bcm_fm_regs_to_freq(0xA0, 0x8C) == 100000);
+    CHECK(bcm_fm_freq_to_regs(87500, &lo, &hi) == 0 && bcm_fm_regs_to_freq(lo, hi) == 87500);
+    CHECK(bcm_fm_freq_to_regs(108000, &lo, &hi) == 0 && bcm_fm_regs_to_freq(lo, hi) == 108000);
+    CHECK(bcm_fm_freq_to_regs(76000, &lo, &hi) == -1 && bcm_fm_freq_to_regs(108100, &lo, &hi) == -1);
+    CHECK(bcm_fm_build_read(0x00, p, sizeof p) == 7);
+    CHECK(p[0] == 0x01 && p[1] == 0x15 && p[2] == 0xFC && p[3] == 3 && p[4] == 0x00 && p[5] == 0x01 && p[6] == 1);
+    CHECK(bcm_fm_build_read(0x0F, p, sizeof p) == -1);          /* not on the allow-list */
+    CHECK(bcm_fm_build_read(0x80, p, sizeof p) == -1);
+    CHECK(bcm_fm_build_power(1, p, sizeof p) == 7 && p[4] == 0x00 && p[5] == 0x00 && p[6] == 0x01);
+    CHECK(bcm_fm_build_power(0, p, sizeof p) == 7 && p[6] == 0x00);
+    CHECK(bcm_fm_build_freq_byte(100000, 0, p, sizeof p) == 7 && p[4] == 0x0A && p[6] == 0xA0);
+    CHECK(bcm_fm_build_freq_byte(100000, 1, p, sizeof p) == 7 && p[4] == 0x0B && p[6] == 0x8C);
+    CHECK(bcm_fm_build_freq_byte(50000, 0, p, sizeof p) == -1);
+    CHECK(bcm_fm_build_tune_preset(p, sizeof p) == 7 && p[4] == 0x09 && p[5] == 0x00 && p[6] == 0x01);
+    CHECK(bcm_fm_build_read(0x00, p, 6) == -1);                   /* buffer too small */
+    { const uint8_t r[] = { 0x00, 0x00, 0x01 }; CHECK(bcm_fm_reply(r, 3, &v) == 0 && v == 0x01); }
+    { const uint8_t r[] = { 0x01 }; CHECK(bcm_fm_reply(r, 1, &v) == 1 && v == -1); }
+    CHECK(hci_opcode_is_allowed(BCM_OP_FM_REG) == 0);              /* generic builder still refuses it */
+}
+
 int main(void) {
-    test_band(); test_rds(); test_hci(); test_script();
+    test_band(); test_rds(); test_hci(); test_script(); test_bcm_fm();
     printf("%d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;
 }

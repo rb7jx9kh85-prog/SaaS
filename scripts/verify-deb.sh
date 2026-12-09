@@ -4,6 +4,13 @@ set -euo pipefail
 DEB=$1
 W=$(mktemp -d)
 fail() { echo "ERREUR: $*"; exit 1; }
+# Classes available since iPhone OS 2.0 (MFMailComposeViewController: 3.0), per Apple's API reference.
+IOS3_CLASSES="NSObject NSArray NSMutableArray NSDictionary NSMutableDictionary NSString NSMutableString NSNumber
+ NSData NSMutableData NSDate NSAutoreleasePool NSFileManager NSNotificationCenter NSUserDefaults NSTimer NSRunLoop
+ NSThread NSBundle UIView UIViewController UIWindow UIColor UIFont UIButton UIScreen UIDevice UIAlertView
+ UIActivityIndicatorView UIBarButtonItem UINavigationController UITableViewCell UITableViewController UITableView
+ UITextView UIToolbar UIActionSheet UILabel UIImage UIImageView UIApplication MFMailComposeViewController"
+IOS3_CLASSES=$(echo $IOS3_CLASSES)
 
 echo "== archive ar"; cp "$DEB" "$W/p.deb"; (cd "$W" && ar x p.deb)
 ar t "$DEB"
@@ -15,11 +22,11 @@ for f in Package Name Version Architecture Section; do dpkg-deb -f "$DEB" "$f" |
 [ "$(dpkg-deb -f "$DEB" Package)" = com.legacyfm.radio3gs ] || fail Package
 [ "$(dpkg-deb -f "$DEB" Architecture)" = iphoneos-arm ] || fail Architecture
 
-echo "== contenu"; dpkg-deb -c "$DEB"
-dpkg-deb -c "$DEB" | grep -q '^-rwsr-xr-x root/root .* ./usr/libexec/fmradio3gs/fmradio-helper$' || fail "helper non setuid root"
-dpkg-deb -c "$DEB" | grep -q '^-rwxr-xr-x root/root .* ./Applications/FMRadio3GS.app/FMRadio3GS$' || fail "exécutable app"
+echo "== contenu"; LIST=$(dpkg-deb -c "$DEB"); echo "$LIST"
+echo "$LIST" | grep -q '^-rwsr-xr-x root/root .* ./usr/libexec/fmradio3gs/fmradio-helper$' || fail "helper non setuid root"
+echo "$LIST" | grep -q '^-rwxr-xr-x root/root .* ./Applications/FMRadio3GS.app/FMRadio3GS$' || fail "exécutable app"
 for f in Info.plist Icon.png Icon-Small.png Default.png; do
-    dpkg-deb -c "$DEB" | grep -q "./Applications/FMRadio3GS.app/$f\$" || fail "ressource $f manquante"
+    echo "$LIST" | grep -q "./Applications/FMRadio3GS.app/$f\$" || fail "ressource $f manquante"
 done
 
 mkdir -p "$W/root"; dpkg-deb -x "$DEB" "$W/root"
@@ -30,6 +37,10 @@ for B in "$W/root/Applications/FMRadio3GS.app/FMRadio3GS" "$W/root/usr/libexec/f
     echo "$H" | grep -q 'ARM *V7' || echo "$H" | grep -Eq 'cputype +12' || fail "pas armv7"
     echo "$H" | grep -q 'cmd LC_MAIN' && fail "LC_MAIN présent (nécessite iOS 6)"
     echo "$H" | grep -q 'cmd LC_UNIXTHREAD' || fail "LC_UNIXTHREAD absent"
+    FLAGS=$(llvm-readobj --file-headers "$B" | sed -n '/Flags \[/,/\]/p')
+    echo "$FLAGS" | grep -q MH_TWOLEVEL && fail "espace de noms à deux niveaux: dyld d'iPhone OS 3 chercherait NSArray & co dans CoreFoundation (plantage au lancement)"
+    echo "$H" | grep -A4 'cmd LC_LOAD_DYLIB' | grep 'compatibility version' | grep -vq 'compatibility version 1\.0\.0' \
+        && fail "version de compatibilité > 1.0.0 dans un LC_LOAD_DYLIB (scripts/fix-dylib-compat.py non appliqué)"
     echo "  en-tête: $(llvm-readobj --file-headers "$B" | sed -n '/Flags \[/,/\]/p' | tr -s ' \n' ' ')"
     echo "$H" | grep -q 'cmd LC_CODE_SIGNATURE' || fail "pas de signature (ldid -S)"
     # ld64 always emits an LC_ENCRYPTION_INFO placeholder for iOS executables; only cryptid != 0 matters.
@@ -49,6 +60,10 @@ for B in "$W/root/Applications/FMRadio3GS.app/FMRadio3GS" "$W/root/usr/libexec/f
         esac
     done
     llvm-nm -u "$B" | grep -q '___.*_chk$' && fail "symboles FORTIFY (__*_chk) importés"
+    # Every Objective-C class referenced must exist on iPhone OS 3.0.
+    for c in $(llvm-nm -u "$B" | sed -n 's/^_OBJC_\(META\)\{0,1\}CLASS_\$_//p' | sort -u); do
+        case " $IOS3_CLASSES " in *" $c "*) ;; *) fail "classe Objective-C non vérifiée pour iPhone OS 3.0: $c" ;; esac
+    done
     echo "  -- symboles importés"; llvm-nm -u "$B" | tr '\n' ' '; echo
 done
 echo "OK: paquet vérifié"

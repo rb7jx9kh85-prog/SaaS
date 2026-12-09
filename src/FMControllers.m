@@ -88,12 +88,12 @@ static UINavigationController *FMNav(UIViewController *root) {
 
 /* ================================================================== diagnostic */
 @implementation FMDiagnosticController
-- (void)dealloc { [textView release]; [spinner release]; [report release]; [super dealloc]; }
+- (void)dealloc { [textView release]; [spinner release]; [report release]; [pendingArgs release]; [super dealloc]; }
 
 - (void)loadView {
     UIView *v = [[[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 416)] autorelease];
     UIToolbar *tb = [[[UIToolbar alloc] initWithFrame:CGRectMake(0, 372, 320, 44)] autorelease];
-    UIBarButtonItem *probe = [[[UIBarButtonItem alloc] initWithTitle:@"Sonde HCI…" style:UIBarButtonItemStyleBordered target:self action:@selector(askProbe)] autorelease];
+    UIBarButtonItem *probe = [[[UIBarButtonItem alloc] initWithTitle:@"Sondes…" style:UIBarButtonItemStyleBordered target:self action:@selector(askProbe)] autorelease];
     UIBarButtonItem *flex = [[[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:NULL] autorelease];
     UIBarButtonItem *mail = [[[UIBarButtonItem alloc] initWithTitle:@"E-mail" style:UIBarButtonItemStyleBordered target:self action:@selector(mail)] autorelease];
     v.backgroundColor = [UIColor blackColor];
@@ -134,7 +134,8 @@ static UINavigationController *FMNav(UIViewController *root) {
         @"verdict.signal", @"Réception d'un signal",
         @"audio.route", @"Route audio actuelle",
         @"audio.fm_route", @"Routage audio FM",
-        @"probe.result", @"Sonde HCI"
+        @"verdict.audio", @"Sortie audio FM",
+        @"probe.result", @"Dernière sonde"
     };
     int i;
     for (i = 0; i < (int)(sizeof keys / sizeof keys[0]); i += 2) {
@@ -169,9 +170,9 @@ static UINavigationController *FMNav(UIViewController *root) {
     [pool release];
 }
 
-- (void)probeThread {
+- (void)probeThread:(NSArray *)args {
     NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
-    NSString *r = [FMDiagnostics runHCIProbe];
+    NSString *r = [FMDiagnostics runProbe:args];
     [self performSelectorOnMainThread:@selector(showReport:) withObject:r waitUntilDone:YES];
     [pool release];
 }
@@ -183,25 +184,71 @@ static UINavigationController *FMNav(UIViewController *root) {
     [self performSelectorInBackground:@selector(passiveThread) withObject:nil];
 }
 
+- (int)dialKHz {
+    int k = [[FMTuner sharedTuner] frequencyKHz];
+    return (k >= 87500 && k <= 108000) ? k : 100000;
+}
+
 - (void)askProbe {
-    UIAlertView *a;
+    UIActionSheet *sheet;
+    char b[16];
     if (busy) return;
-    a = [[UIAlertView alloc] initWithTitle:@"Sonde HCI (avancé)"
-                                   message:@"Arrête temporairement BTServer (Bluetooth coupé ~5 s), puis envoie UNIQUEMENT des "
-                                            "commandes Bluetooth standard en lecture seule (Read_Local_Version, "
-                                            "Read_Local_Features). Aucune commande FM ni constructeur. BTServer est relancé "
-                                            "ensuite (sans modification persistante). Activez Bluetooth avant de lancer."
-                                  delegate:self cancelButtonTitle:@"Annuler" otherButtonTitles:@"Lancer", nil];
+    fm_format([self dialKHz], b, sizeof b);
+    sheet = [[UIActionSheet alloc] initWithTitle:@"Sondes matérielles (avancé). Bluetooth doit être activé ; il est coupé ~5 s."
+                                        delegate:self cancelButtonTitle:@"Annuler" destructiveButtonTitle:nil
+                               otherButtonTitles:@"1. Sonde HCI (lecture seule)", @"2. Sonde FM (lecture seule)",
+                                                 [NSString stringWithFormat:@"3. Test de syntonisation %s MHz", b], nil];
+    sheet.actionSheetStyle = UIActionSheetStyleBlackOpaque;
+    [sheet showInView:self.view];
+    [sheet release];
+}
+
+- (void)confirm:(NSString *)title message:(NSString *)msg args:(NSArray *)args {
+    UIAlertView *a = [[UIAlertView alloc] initWithTitle:title message:msg delegate:self
+                                      cancelButtonTitle:@"Annuler" otherButtonTitles:@"Lancer", nil];
+    [pendingArgs release];
+    pendingArgs = [args retain];
     [a show];
     [a release];
 }
 
-- (void)alertView:(UIAlertView *)a clickedButtonAtIndex:(NSInteger)i {
-    if (i != a.cancelButtonIndex) {
-        [self setBusy:YES];
-        textView.text = @"Sonde HCI en cours…";
-        [self performSelectorInBackground:@selector(probeThread) withObject:nil];
+- (void)actionSheet:(UIActionSheet *)sheet clickedButtonAtIndex:(NSInteger)i {
+    char b[16];
+    int khz = [self dialKHz];
+    if (i == sheet.cancelButtonIndex) return;
+    fm_format(khz, b, sizeof b);
+    switch (i - sheet.firstOtherButtonIndex) {
+    case 0:
+        [self confirm:@"Sonde HCI" message:@"Arrête temporairement BTServer, puis envoie UNIQUEMENT des commandes Bluetooth "
+                                            "standard en lecture seule (Read_Local_Version, Read_Local_Features). BTServer est "
+                                            "relancé ensuite, sans modification persistante."
+                 args:[NSArray arrayWithObjects:@"hci-probe", @"--confirm", nil]];
+        break;
+    case 1:
+        [self confirm:@"Sonde FM (expérimental)" message:@"Comme la sonde HCI, puis LIT 5 registres FM avec la commande "
+                                                         "constructeur 0xFC15 (issue de rétro-ingénierie Android, non vérifiée "
+                                                         "sur le firmware Apple). Aucune écriture."
+                 args:[NSArray arrayWithObjects:@"fm-probe", @"--confirm", nil]];
+        break;
+    case 2:
+        [self confirm:@"Test de syntonisation (expérimental)"
+              message:[NSString stringWithFormat:@"Si la sonde FM réussit : allume le cœur FM, écrit %s MHz, relit la "
+                                                  "fréquence, puis ÉTEINT la FM. Écritures volatiles uniquement (effacées au "
+                                                  "redémarrage du Bluetooth). Aucun son n'est attendu : la sortie audio FM de "
+                                                  "l'iPhone 3GS est inconnue.", b]
+                 args:[NSArray arrayWithObjects:@"fm-tune", @"--confirm", [NSString stringWithFormat:@"%d", khz], nil]];
+        break;
     }
+}
+
+- (void)alertView:(UIAlertView *)a clickedButtonAtIndex:(NSInteger)i {
+    if (i != a.cancelButtonIndex && pendingArgs) {
+        [self setBusy:YES];
+        textView.text = [NSString stringWithFormat:@"%@ en cours…", a.title];
+        [self performSelectorInBackground:@selector(probeThread:) withObject:pendingArgs];
+    }
+    [pendingArgs release];
+    pendingArgs = nil;
 }
 
 - (void)mail {
@@ -320,13 +367,16 @@ static UINavigationController *FMNav(UIViewController *root) {
 }
 
 - (void)applicationDidFinishLaunching:(UIApplication *)app {
+    FMTrace("applicationDidFinishLaunching");
     [app setStatusBarStyle:UIStatusBarStyleBlackOpaque animated:NO];
     window = [[UIWindow alloc] initWithFrame:[[UIScreen mainScreen] bounds]];
     window.backgroundColor = [UIColor blackColor];
     radio = [[FMRadioViewController alloc] init];
     radio.view.frame = [[UIScreen mainScreen] applicationFrame];
     [window addSubview:radio.view];
+    FMTrace("interface créée");
     [window makeKeyAndVisible];
+    FMTrace("fenêtre affichée");
     [self performSelectorInBackground:@selector(startupDiagnostic) withObject:nil];
 }
 

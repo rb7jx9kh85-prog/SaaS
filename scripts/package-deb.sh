@@ -14,6 +14,19 @@ cp -a "$STAGE"/. "$ROOT"/ && rm -rf "$ROOT/DEBIAN"
 mkdir -p "$ROOT/DEBIAN"
 cp layout/DEBIAN/postinst layout/DEBIAN/postrm "$ROOT/DEBIAN/"
 
+# Lower LC_LOAD_DYLIB compatibility versions (see scripts/fix-dylib-compat.py), then re-sign (SHA-1 only).
+if [ -z "${LDID:-}" ]; then
+    for c in "$(command -v ldid || true)" "${THEOS:-}/toolchain/linux/iphone/bin/ldid" "${THEOS:-}/bin/ldid" "${THEOS:-}/toolchain/linux/host/bin/ldid"; do
+        [ -n "$c" ] && [ -x "$c" ] && { LDID=$c; break; }
+    done
+fi
+LDID=${LDID:-ldid}
+[ -x "$LDID" ] || { echo "ldid introuvable ($LDID)"; exit 1; }
+for B in "$ROOT/Applications/FMRadio3GS.app/FMRadio3GS" "$ROOT/usr/libexec/fmradio3gs/fmradio-helper"; do
+    python3 "$(dirname "$0")/fix-dylib-compat.py" "$B"
+    "$LDID" -S -Hsha1 "$B"
+done
+
 # permissions
 find "$ROOT" -type d -exec chmod 755 {} +
 find "$ROOT" -type f -exec chmod 644 {} +

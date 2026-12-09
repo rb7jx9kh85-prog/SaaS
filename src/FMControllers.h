@@ -17,8 +17,9 @@
 + (void)toggleFavorite:(int)khz;
 @end
 
-@interface FMDiagnosticController : UIViewController <UIAlertViewDelegate, MFMailComposeViewControllerDelegate> {
+@interface FMDiagnosticController : UIViewController <UIAlertViewDelegate, UIActionSheetDelegate, MFMailComposeViewControllerDelegate> {
     UITextView *textView;
+    NSArray *pendingArgs;     /* helper arguments of the probe awaiting confirmation */
     UIActivityIndicatorView *spinner;
     NSString *report;
     BOOL busy;
