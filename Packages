@@ -1,0 +1,64 @@
+Package: com.legacyfm.radio3gs
+Version: 0.1.0
+Architecture: iphoneos-arm
+Maintainer: LegacyFM Project
+Installed-Size: 192
+Filename: debs/com.legacyfm.radio3gs_0.1.0_iphoneos-arm.deb
+Size: 51760
+MD5sum: b24d73eabd816e88fc043d61487e0b8c
+SHA1: 45e3a1da2e3d164eac0e6b33ac039b25377d9da8
+SHA256: 0f7cbc353e6047cb1d776700e3a3dd27f91a2d8692040c5855ec6f7ce22de58b
+Section: Multimedia
+Homepage: https://rb7jx9kh85-prog.github.io/SaaS/
+Description: Radio FM style iPod nano + diagnostic du BCM4325 (iPhone 3GS, iPhone OS 3).
+ Version 0.1.0 : interface complète et diagnostic matériel non destructif.
+ La réception FM réelle n'est PAS encore possible : aucune commande FM du
+ BCM4325 n'a pu être vérifiée. L'écran « Diag. » explique la raison technique.
+Author: LegacyFM Project
+Depiction: https://rb7jx9kh85-prog.github.io/SaaS/depictions/com.legacyfm.radio3gs/
+Icon: file:///Applications/FMRadio3GS.app/Icon.png
+Name: FM Radio 3GS
+
+Package: com.legacyfm.radio3gs
+Version: 0.1.1
+Architecture: iphoneos-arm
+Maintainer: LegacyFM Project
+Installed-Size: 188
+Filename: debs/com.legacyfm.radio3gs_0.1.1_iphoneos-arm.deb
+Size: 50708
+MD5sum: 23aa479ad23532e8011ea24347a2f9ea
+SHA1: d9cff74552bf2a7479c404c672673ad58486c50e
+SHA256: b1fc7a1c72e055541c815a6b8b7d7d1638f88a795cffe6b6a45ca8f6f1c57660
+Section: Multimedia
+Homepage: https://rb7jx9kh85-prog.github.io/SaaS/
+Description: Radio FM style iPod nano + diagnostic du BCM4325 (iPhone 3GS, iPhone OS 3).
+ Version 0.1.1 : interface complète et diagnostic matériel non destructif.
+ La réception FM réelle n'est PAS encore possible : aucune commande FM du
+ BCM4325 n'a pu être vérifiée. L'écran « Diag. » explique la raison technique.
+Author: LegacyFM Project
+Depiction: https://rb7jx9kh85-prog.github.io/SaaS/depictions/com.legacyfm.radio3gs/
+Icon: file:///Applications/FMRadio3GS.app/Icon.png
+Name: FM Radio 3GS
+
+Package: com.legacyfm.radio3gs
+Version: 0.1.2
+Architecture: iphoneos-arm
+Maintainer: LegacyFM Project
+Installed-Size: 208
+Filename: debs/com.legacyfm.radio3gs_0.1.2_iphoneos-arm.deb
+Size: 54542
+MD5sum: 0e1bc44566d07738222023f7aa46c057
+SHA1: 7d0eeb739635526b04c6f7d0fc304fbe4f70fd7b
+SHA256: 746cb8a9247c41ef620d47f6f19533f1ef9368da4d4579af215f5400877c10b5
+Section: Multimedia
+Homepage: https://rb7jx9kh85-prog.github.io/SaaS/
+Description: Radio FM style iPod nano + diagnostic du BCM4325 (iPhone 3GS, iPhone OS 3).
+ Version 0.1.2 : corrige le plantage au lancement (liaison dyld iPhone OS 3) et
+ ajoute des sondes FM expérimentales (commande 0xFC15, non vérifiée sur le
+ firmware Apple). La réception FM avec son n'est PAS encore possible : la sortie
+ audio FM de l'iPhone 3GS est inconnue. L'écran « Diag. » explique pourquoi.
+Author: LegacyFM Project
+Depiction: https://rb7jx9kh85-prog.github.io/SaaS/depictions/com.legacyfm.radio3gs/
+Icon: file:///Applications/FMRadio3GS.app/Icon.png
+Name: FM Radio 3GS
+

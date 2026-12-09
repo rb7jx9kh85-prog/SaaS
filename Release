@@ -1,0 +1,21 @@
+Origin: LegacyFM
+Label: LegacyFM (iPhone OS 3)
+Suite: stable
+Version: 1.0
+Codename: legacyfm
+Architectures: iphoneos-arm
+Components: main
+Description: FM Radio 3GS - depot pour iPhone 3GS jailbreake (iPhone OS 3)
+Date: Wed, 09 Dec 2026 22:47:56 UTC
+MD5Sum:
+ ac38c5f30f991957a76593343f1de847 2878 Packages
+ 765b1f6ffcb48b27363fc12f8759a0bb 979 Packages.gz
+ 77f18f86f0d104e925c1bef2ac3b9367 1192 Packages.bz2
+SHA1:
+ ed80c8ff033c32698555a2ddf6ea91bb4b721be9 2878 Packages
+ 8a969014774c55d9309bd55ed00964dcc602f5c1 979 Packages.gz
+ 77ec834dc412d67e592d0ca26109fdd5e73e1a02 1192 Packages.bz2
+SHA256:
+ d682563c2723e6765dae42b41b58a582b78f00a1d5d401879f32e2136bc4e1a2 2878 Packages
+ 470827982495d227339b0ecc55838d77bc9acfb4fcd99198f8b1566d1f0a1ff1 979 Packages.gz
+ 932df7d1dc5e9efaae50f19e8991d223a4ca334a710f22e87bbc531db19ed57b 1192 Packages.bz2
