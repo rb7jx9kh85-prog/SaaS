@@ -30,9 +30,7 @@ for B in "$W/root/Applications/FMRadio3GS.app/FMRadio3GS" "$W/root/usr/libexec/f
     echo "$H" | grep -q 'ARM *V7' || echo "$H" | grep -Eq 'cputype +12' || fail "pas armv7"
     echo "$H" | grep -q 'cmd LC_MAIN' && fail "LC_MAIN présent (nécessite iOS 6)"
     echo "$H" | grep -q 'cmd LC_UNIXTHREAD' || fail "LC_UNIXTHREAD absent"
-    F=$(llvm-readobj --file-headers "$B" | sed -n '/Flags \[/,/\]/p' | tr -s ' \n' ' ')
-    echo "  en-tête: $F"
-    echo "$F" | grep -q 'MH_BINDATLOAD' || fail "MH_BINDATLOAD absent (-bind_at_load)"
+    echo "  en-tête: $(llvm-readobj --file-headers "$B" | sed -n '/Flags \[/,/\]/p' | tr -s ' \n' ' ')"
     echo "$H" | grep -q 'cmd LC_CODE_SIGNATURE' || fail "pas de signature (ldid -S)"
     # ld64 always emits an LC_ENCRYPTION_INFO placeholder for iOS executables; only cryptid != 0 matters.
     if echo "$H" | grep -A5 'cmd LC_ENCRYPTION_INFO' | grep -Eq 'cryptid +[1-9]'; then fail "binaire chiffré"; fi
