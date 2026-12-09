@@ -1,0 +1,40 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=320, initial-scale=1.0" />
+<title>Installation — FM Radio 3GS</title>
+<style type="text/css">
+body { font-family: Helvetica, Arial, sans-serif; background:#111; color:#ddd; margin:12px; }
+h1 { font-size:20px; } h2 { font-size:16px; color:#fff; } code, pre { background:#000; color:#9cf; padding:2px 4px; }
+pre { padding:8px; white-space:pre-wrap; } a { color:#8cf; }
+</style>
+</head>
+<body>
+<h1>Installer FM Radio 3GS</h1>
+<p>Prérequis : iPhone 3GS (iPhone2,1) jailbreaké sous iPhone OS 3.0 à 3.1.3.</p>
+
+<h2>1. Gestionnaire de paquets avec TLS moderne</h2>
+<p>Ajoutez la source <code>https://rb7jx9kh85-prog.github.io/SaaS/</code>, actualisez, puis installez « FM Radio 3GS »
+(section Multimedia).</p>
+
+<h2>2. Installation manuelle (fonctionne partout)</h2>
+<p>Téléchargez le .deb sur un ordinateur depuis la <a href="./">page du dépôt</a>, copiez-le sur l'iPhone
+(OpenSSH/SCP ou un explorateur de fichiers USB), puis en root :</p>
+<pre>dpkg -i com.legacyfm.radio3gs_0.1.0_iphoneos-arm.deb
+su mobile -c uicache   # ou redémarrer SpringBoard</pre>
+
+<h2>3. Miroir HTTP (pour Cydia d'origine)</h2>
+<p>Cydia sous iPhone OS 3 ne sait pas négocier TLS 1.2. Il faut une adresse en HTTP simple :</p>
+<ul>
+<li>un nom de domaine personnel pointé vers GitHub Pages <b>sans</b> « Enforce HTTPS » ;</li>
+<li>ou un serveur local : <code>python3 -m http.server 8080</code> dans un dossier contenant
+<code>Packages</code>, <code>Packages.gz</code>, <code>Release</code> et <code>debs/</code>, puis la source
+<code>http://IP-DE-L-ORDINATEUR:8080/</code>.</li>
+</ul>
+
+<h2>Après l'installation</h2>
+<p>Ouvrez « Radio FM », puis « Diag. ». Le rapport est enregistré dans
+<code>/var/mobile/Media/FMRadio3GS/diagnostic.txt</code> (accessible par USB) et peut être envoyé par e-mail.</p>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# FM Radio 3GS — Theos project. iPhone OS 3.0+ / armv7 (iPhone 3GS).
+TARGET := iphone:clang:latest:3.0
+ARCHS := armv7
+INSTALL_TARGET_PROCESSES = FMRadio3GS
+
+include $(THEOS)/makefiles/common.mk
+
+# Flags shared with helper/Makefile.
+#  -Werror=unguarded-availability: any API newer than iPhone OS 3.0 is a build error.
+#  -nostartfiles + src/crt: modern SDKs no longer ship crt1.o for iOS < 6.
+export FM_IOS3_CFLAGS = -fno-objc-arc -fno-stack-protector -fno-modules -std=gnu99 -Wall \
+	-Werror=unguarded-availability -Wno-deprecated-declarations -Wno-unused-function \
+	-Wno-unknown-warning-option -miphoneos-version-min=3.0
+export FM_IOS3_LDFLAGS = -nostartfiles -miphoneos-version-min=3.0 \
+	-Wl,-no_function_starts -Wl,-no_data_in_code_info
+
+APPLICATION_NAME = FMRadio3GS
+FMRadio3GS_FILES = src/main.m src/FMStyle.m src/FMViews.m src/FMTuner.m src/FMControllers.m \
+	core/fm_band.c core/rds.c src/crt/ios3_crt.S src/crt/ios3_vars.c
+FMRadio3GS_FRAMEWORKS = UIKit Foundation CoreGraphics AudioToolbox MessageUI
+FMRadio3GS_CFLAGS = $(FM_IOS3_CFLAGS)
+FMRadio3GS_LDFLAGS = $(FM_IOS3_LDFLAGS)
+FMRadio3GS_CODESIGN_FLAGS = -S
+
+include $(THEOS_MAKE_PATH)/application.mk
+
+SUBPROJECTS += helper
+include $(THEOS_MAKE_PATH)/aggregate.mk

@@ -1,0 +1,37 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=320, initial-scale=1.0" />
+<title>Dépôt LegacyFM — FM Radio 3GS</title>
+<style type="text/css">
+body { margin:0; font-family: Helvetica, Arial, sans-serif; background:#111; color:#ddd; }
+#head { background:#cfcfcf; background:-webkit-gradient(linear,0 0,0 100%,from(#eee),to(#999)); color:#222; padding:14px; text-align:center; border-bottom:1px solid #444; }
+#head img { width:64px; height:64px; -webkit-border-radius:12px; vertical-align:middle; }
+h1 { font-size:20px; margin:6px 0 0; } h2 { font-size:16px; color:#fff; border-bottom:1px solid #333; padding-bottom:4px; }
+.box { margin:12px; padding:10px 12px; background:#1c1c1e; -webkit-border-radius:8px; border:1px solid #333; }
+code { background:#000; color:#9cf; padding:2px 4px; word-wrap:break-word; }
+.warn { color:#fb3; } a { color:#8cf; }
+</style>
+</head>
+<body>
+<div id="head"><img src="CydiaIcon.png" alt="" /> <h1>Dépôt LegacyFM</h1>FM Radio 3GS pour iPhone 3GS (iPhone OS 3)</div>
+
+<div class="box"><h2>Adresse du dépôt</h2>
+<p><code>@REPO_URL@</code></p>
+<p>Dépôt APT « plat » (équivalent <code>deb @REPO_URL@ ./</code>) : fichiers <a href="Packages">Packages</a>,
+<a href="Packages.gz">Packages.gz</a>, <a href="Packages.bz2">Packages.bz2</a>, <a href="Release">Release</a>.</p>
+</div>
+
+<div class="box"><h2 class="warn">Important : HTTPS et iPhone OS 3</h2>
+<p>GitHub Pages impose HTTPS avec TLS 1.2 minimum. La pile réseau d'iPhone OS 3 (et le Cydia d'origine) ne
+connaît que SSL 3 / TLS 1.0 : elle ne peut pas ouvrir cette adresse directement. Elle fonctionne avec un
+gestionnaire de paquets qui embarque une pile TLS moderne, ou via l'une des solutions décrites dans
+<a href="install.html">la documentation d'installation</a> (installation manuelle du .deb, miroir HTTP).</p>
+</div>
+
+<div class="box"><h2>Paquets</h2><ul><!--PACKAGES--></ul>
+<p>Version 0.1.0 : interface et diagnostic matériel. <span class="warn">La réception FM réelle n'est pas encore
+disponible</span> : voir <a href="depictions/com.legacyfm.radio3gs/">la description</a>.</p></div>
+</body>
+</html>

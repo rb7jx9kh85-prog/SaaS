@@ -1,0 +1,10 @@
+#!/bin/sh
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    if [ -x /usr/bin/uicache ]; then
+        su mobile -c /usr/bin/uicache >/dev/null 2>&1 || /usr/bin/uicache >/dev/null 2>&1
+    elif [ -n "$CYDIA" ]; then
+        set -- $CYDIA
+        eval "echo finish:restart >&$1"
+    fi
+fi
+exit 0

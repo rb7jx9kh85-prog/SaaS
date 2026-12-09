@@ -1,0 +1,5 @@
+tests/test_core
+*.o
+.theos/
+packages/
+_site/

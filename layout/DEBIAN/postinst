@@ -1,0 +1,15 @@
+#!/bin/sh
+# FM Radio 3GS post-installation: helper permissions + SpringBoard icon cache.
+H=/usr/libexec/fmradio3gs/fmradio-helper
+if [ -f "$H" ]; then
+    chown 0:0 "$H" 2>/dev/null
+    chmod 4755 "$H"
+fi
+mkdir -p /var/mobile/Media/FMRadio3GS 2>/dev/null && chown 501:501 /var/mobile/Media/FMRadio3GS 2>/dev/null
+if [ -x /usr/bin/uicache ]; then
+    su mobile -c /usr/bin/uicache >/dev/null 2>&1 || /usr/bin/uicache >/dev/null 2>&1
+elif [ -n "$CYDIA" ]; then
+    set -- $CYDIA
+    eval "echo finish:restart >&$1"
+fi
+exit 0
