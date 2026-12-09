@@ -31,7 +31,8 @@ for B in "$W/root/Applications/FMRadio3GS.app/FMRadio3GS" "$W/root/usr/libexec/f
     echo "$H" | grep -q 'cmd LC_MAIN' && fail "LC_MAIN présent (nécessite iOS 6)"
     echo "$H" | grep -q 'cmd LC_UNIXTHREAD' || fail "LC_UNIXTHREAD absent"
     echo "$H" | grep -q 'cmd LC_CODE_SIGNATURE' || fail "pas de signature (ldid -S)"
-    echo "$H" | grep -q 'cmd LC_ENCRYPTION_INFO' && fail "binaire chiffré"
+    # ld64 always emits an LC_ENCRYPTION_INFO placeholder for iOS executables; only cryptid != 0 matters.
+    if echo "$H" | grep -A5 'cmd LC_ENCRYPTION_INFO' | grep -Eq 'cryptid +[1-9]'; then fail "binaire chiffré"; fi
     if echo "$H" | grep -q 'cmd LC_DYLD_INFO'; then echo "  NOTE: LC_DYLD_INFO présent => iPhone OS 3.1 minimum"; else echo "  OK: linkedit classique (compatible iPhone OS 3.0)"; fi
     echo "$H" | grep -A3 'LC_VERSION_MIN_IPHONEOS' | grep -q 'version 3.0' || fail "version minimale != 3.0"
     echo "  -- bibliothèques"; llvm-objdump --macho --dylibs-used "$B" | tail -n +2
